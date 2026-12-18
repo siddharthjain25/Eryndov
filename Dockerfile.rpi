@@ -16,6 +16,6 @@ RUN cmake -S . -B build -DTARGET_ARCH=aarch64-rpi4 -DCMAKE_BUILD_TYPE=Final \
 FROM ubuntu:22.04
 WORKDIR /app
 COPY --from=builder /src/Eryndov /app/Eryndov
-COPY --from=builder /src/data/neuralNets/eryndov.nnue /app/eryndov.nnue
+COPY --from=builder /src/eryndov.nnue /app/eryndov.nnue
 
 CMD ["/app/Eryndov"]
