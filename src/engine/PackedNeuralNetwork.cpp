@@ -160,6 +160,8 @@ INLINE static int32_t LinearLayer_Accum_SingleOutput(
     ASSERT((size_t)weights % (2 * registerWidth) == 0);
     ASSERT((size_t)biases % (2 * registerWidth) == 0);
 
+    const int16x8_t zero = vdupq_n_s16(0);
+    const int16x8_t maxVal = vdupq_n_s16(ActivationRangeScaling);
     int32x4_t sumA = vdupq_n_s32(0);
     int32x4_t sumB = vdupq_n_s32(0);
     int32x4_t sumC = vdupq_n_s32(0);
@@ -171,21 +173,21 @@ INLINE static int32_t LinearLayer_Accum_SingleOutput(
         int16x8_t inB = vld1q_s16(inputB + j);
 
         // apply clipped-ReLU
-        inA = vminq_s16(vmaxq_s16(inA, vdupq_n_s16(0)), vdupq_n_s16(ActivationRangeScaling));
-        inB = vminq_s16(vmaxq_s16(inB, vdupq_n_s16(0)), vdupq_n_s16(ActivationRangeScaling));
+        inA = vminq_s16(vmaxq_s16(inA, zero), maxVal);
+        inB = vminq_s16(vmaxq_s16(inB, zero), maxVal);
 
         // load 8 16bit weights
         const int16x8_t wA = vld1q_s16(weights + j);
         const int16x8_t wB = vld1q_s16(weights + j + AccumulatorSize);
 
-        // apply SCReLU: in * in * w
+        // apply SCReLU: in * in * w using fused multiply-accumulate-long
         // w*in fits in int16 (|w| <= 127, in [0,255], max product = 32385 < INT16_MAX)
         const int16x8_t wInA = vmulq_s16(wA, inA);
         const int16x8_t wInB = vmulq_s16(wB, inB);
-        sumA = vaddq_s32(sumA, vmull_s16(vget_low_s16(wInA), vget_low_s16(inA)));
-        sumB = vaddq_s32(sumB, vmull_high_s16(wInA, inA));
-        sumC = vaddq_s32(sumC, vmull_s16(vget_low_s16(wInB), vget_low_s16(inB)));
-        sumD = vaddq_s32(sumD, vmull_high_s16(wInB, inB));
+        sumA = vmlal_s16(sumA, vget_low_s16(wInA), vget_low_s16(inA));
+        sumB = vmlal_high_s16(sumB, wInA, inA);
+        sumC = vmlal_s16(sumC, vget_low_s16(wInB), vget_low_s16(inB));
+        sumD = vmlal_high_s16(sumD, wInB, inB);
     }
 
     // add int32s horizontally

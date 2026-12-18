@@ -4,7 +4,10 @@
 
 // enable search parameter tuning
 // will expose all parameters defined with DEFINE_PARAM to UCI
+// disabled automatically in CONFIGURATION_FINAL builds so parameters compile as constexpr
+#if !defined(CONFIGURATION_FINAL) && !defined(ENABLE_TUNING)
 #define ENABLE_TUNING
+#endif
 
 
 #ifdef ENABLE_TUNING

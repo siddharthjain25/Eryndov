@@ -4,7 +4,7 @@ EXE_NAME           = $(EXE)-$(VERSION)
 DEFAULT_EVALFILE   = ../data/neuralNets/eryndov.nnue
 EVALFILE           = $(DEFAULT_EVALFILE)
 CC                 = g++
-SRC                = $(wildcard engine/*.cpp) $(filter-out tools/CudaNetworkTrainer.cpp, $(wildcard tools/*.cpp)) engine/syzygy/tbprobe.cpp
+SRC                = $(wildcard engine/*.cpp) engine/syzygy/tbprobe.cpp
 OBJ                = $(SRC:.cpp=.o)
 
 ifeq ($(OS), Windows_NT)
@@ -55,11 +55,31 @@ SSE4FLAGS     = $(SSE2FLAGS) -DUSE_SSE4 -DUSE_POPCNT
 AVX2FLAGS     = $(SSE4FLAGS) -DUSE_AVX2
 BMI2FLAGS     = $(AVX2FLAGS) -DUSE_BMI2
 AVX512FLAGS   = $(AVX2FLAGS) -mavx512f -mavx512bw -mavx512dq -DUSE_AVX512
+ARMFLAGS      = $(COMMONFLAGS) -DARCHITECTURE_AARCH64 -DUSE_ARM_NEON -march=armv8-a+simd
+RPI4FLAGS     = $(COMMONFLAGS) -DARCHITECTURE_AARCH64 -DUSE_ARM_NEON -mcpu=cortex-a72 -mtune=cortex-a72
 
 %.o: %.cpp
 	$(CC) -march=native $(AVX2FLAGS) -c $< -o $@
 %.o: %.c
 	$(CC) -march=native $(AVX2FLAGS) -c $< -o $@
+
+# ARM NEON target (Raspberry Pi 64-bit / Apple Silicon / Graviton)
+arm64:
+	$(CC) $(SRC) $(ARMFLAGS) -o $(EXE)$(EXT)
+	cp $(EXE)$(EXT) ../$(EXE)$(EXT)
+
+# Raspberry Pi 4 (ARM Cortex-A72, 64-bit OS) optimized targets
+rpi4:
+	$(CC) $(SRC) $(RPI4FLAGS) -o $(EXE)$(EXT)
+	cp $(EXE)$(EXT) ../$(EXE)$(EXT)
+
+rpi4_pgo:
+	$(CC) $(SRC) $(RPI4FLAGS) -o $(EXE)$(EXT) $(PGO_GENERATE)
+	./$(EXE) bench 12 > /dev/null 2>&1
+	$(PGO_MERGE)
+	$(CC) $(SRC) $(RPI4FLAGS) -o $(EXE)$(EXT) $(PGO_USE)
+	$(CLEAN)
+	cp $(EXE)$(EXT) ../$(EXE)$(EXT)
 
 # for OpenBench
 ob: $(OBJ)

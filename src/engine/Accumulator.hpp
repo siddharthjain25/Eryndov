@@ -117,6 +117,111 @@ struct alignas(CACHELINE_SIZE) Accumulator
         if constexpr (WithExtraTarget) ASSERT((size_t)extraTarget->values % 32 == 0);
 
         Int16VecType regs[OptimalRegisterCount];
+
+        // Fast paths for the most common incremental update shapes (quiet moves, captures, castling)
+        if constexpr (!WithExtraTarget)
+        {
+            if (numRemovedFeatures == 1 && numAddedFeatures == 1)
+            {
+                ASSERT(removedFeatures[0] < NumNetworkInputs);
+                ASSERT(addedFeatures[0] < NumNetworkInputs);
+                const FirstLayerWeightType* rem0 = weights + static_cast<size_t>(removedFeatures[0]) * AccumulatorSize;
+                const FirstLayerWeightType* add0 = weights + static_cast<size_t>(addedFeatures[0]) * AccumulatorSize;
+
+                for (uint32_t tile = 0; tile < numTiles; ++tile)
+                {
+                    const uint32_t chunkBase = tile * OptimalRegisterCount * registerWidth;
+                    const AccumulatorType* src = source.values + chunkBase;
+                    const FirstLayerWeightType* r0 = rem0 + chunkBase;
+                    const FirstLayerWeightType* a0 = add0 + chunkBase;
+                    AccumulatorType* dst = target.values + chunkBase;
+
+                    for (uint32_t i = 0; i < OptimalRegisterCount; ++i)
+                    {
+                        regs[i] = Int16VecAdd(
+                            Int16VecSub(Int16VecLoad(src + i * registerWidth), Int16VecLoad(r0 + i * registerWidth)),
+                            Int16VecLoad(a0 + i * registerWidth));
+                    }
+                    for (uint32_t i = 0; i < OptimalRegisterCount; ++i)
+                    {
+                        Int16VecStore(dst + i * registerWidth, regs[i]);
+                    }
+                }
+                return;
+            }
+            if (numRemovedFeatures == 2 && numAddedFeatures == 1)
+            {
+                ASSERT(removedFeatures[0] < NumNetworkInputs);
+                ASSERT(removedFeatures[1] < NumNetworkInputs);
+                ASSERT(addedFeatures[0] < NumNetworkInputs);
+                const FirstLayerWeightType* rem0 = weights + static_cast<size_t>(removedFeatures[0]) * AccumulatorSize;
+                const FirstLayerWeightType* rem1 = weights + static_cast<size_t>(removedFeatures[1]) * AccumulatorSize;
+                const FirstLayerWeightType* add0 = weights + static_cast<size_t>(addedFeatures[0]) * AccumulatorSize;
+
+                for (uint32_t tile = 0; tile < numTiles; ++tile)
+                {
+                    const uint32_t chunkBase = tile * OptimalRegisterCount * registerWidth;
+                    const AccumulatorType* src = source.values + chunkBase;
+                    const FirstLayerWeightType* r0 = rem0 + chunkBase;
+                    const FirstLayerWeightType* r1 = rem1 + chunkBase;
+                    const FirstLayerWeightType* a0 = add0 + chunkBase;
+                    AccumulatorType* dst = target.values + chunkBase;
+
+                    for (uint32_t i = 0; i < OptimalRegisterCount; ++i)
+                    {
+                        regs[i] = Int16VecAdd(
+                            Int16VecSub(
+                                Int16VecSub(Int16VecLoad(src + i * registerWidth), Int16VecLoad(r0 + i * registerWidth)),
+                                Int16VecLoad(r1 + i * registerWidth)),
+                            Int16VecLoad(a0 + i * registerWidth));
+                    }
+                    for (uint32_t i = 0; i < OptimalRegisterCount; ++i)
+                    {
+                        Int16VecStore(dst + i * registerWidth, regs[i]);
+                    }
+                }
+                return;
+            }
+            if (numRemovedFeatures == 2 && numAddedFeatures == 2)
+            {
+                ASSERT(removedFeatures[0] < NumNetworkInputs);
+                ASSERT(removedFeatures[1] < NumNetworkInputs);
+                ASSERT(addedFeatures[0] < NumNetworkInputs);
+                ASSERT(addedFeatures[1] < NumNetworkInputs);
+                const FirstLayerWeightType* rem0 = weights + static_cast<size_t>(removedFeatures[0]) * AccumulatorSize;
+                const FirstLayerWeightType* rem1 = weights + static_cast<size_t>(removedFeatures[1]) * AccumulatorSize;
+                const FirstLayerWeightType* add0 = weights + static_cast<size_t>(addedFeatures[0]) * AccumulatorSize;
+                const FirstLayerWeightType* add1 = weights + static_cast<size_t>(addedFeatures[1]) * AccumulatorSize;
+
+                for (uint32_t tile = 0; tile < numTiles; ++tile)
+                {
+                    const uint32_t chunkBase = tile * OptimalRegisterCount * registerWidth;
+                    const AccumulatorType* src = source.values + chunkBase;
+                    const FirstLayerWeightType* r0 = rem0 + chunkBase;
+                    const FirstLayerWeightType* r1 = rem1 + chunkBase;
+                    const FirstLayerWeightType* a0 = add0 + chunkBase;
+                    const FirstLayerWeightType* a1 = add1 + chunkBase;
+                    AccumulatorType* dst = target.values + chunkBase;
+
+                    for (uint32_t i = 0; i < OptimalRegisterCount; ++i)
+                    {
+                        regs[i] = Int16VecAdd(
+                            Int16VecAdd(
+                                Int16VecSub(
+                                    Int16VecSub(Int16VecLoad(src + i * registerWidth), Int16VecLoad(r0 + i * registerWidth)),
+                                    Int16VecLoad(r1 + i * registerWidth)),
+                                Int16VecLoad(a0 + i * registerWidth)),
+                            Int16VecLoad(a1 + i * registerWidth));
+                    }
+                    for (uint32_t i = 0; i < OptimalRegisterCount; ++i)
+                    {
+                        Int16VecStore(dst + i * registerWidth, regs[i]);
+                    }
+                }
+                return;
+            }
+        }
+
         for (uint32_t tile = 0; tile < numTiles; ++tile)
         {
             const uint32_t chunkBase = tile * OptimalRegisterCount * registerWidth;

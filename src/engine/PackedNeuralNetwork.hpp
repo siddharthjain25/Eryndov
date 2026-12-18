@@ -69,7 +69,7 @@ namespace nn {
     #define NN_USE_SSE4
 #endif // USE_SSE
 
-#if defined(NN_USE_AVX512)
+#if defined(NN_USE_AVX512) || (defined(NN_USE_ARM_NEON) && defined(ARCHITECTURE_AARCH64))
     constexpr uint32_t OptimalRegisterCount = 16;
 #elif defined(NN_USE_AVX2) || defined(NN_USE_SSE2) || defined(NN_USE_ARM_NEON)
     constexpr uint32_t OptimalRegisterCount = 8;
