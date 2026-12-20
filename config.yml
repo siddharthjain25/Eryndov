@@ -1,0 +1,42 @@
+
+url: "https://lichess.org/"
+
+engine:
+  dir: "/lichess-bot/config"
+  name: "Eryndov"
+  working_dir: "/lichess-bot/config"
+  protocol: "uci"
+  ponder: false
+  uci_options:
+    Threads: 2
+    Hash: 128
+
+challenge:
+  concurrency: 1
+  accept_bot: false
+  variants:
+    - standard
+  time_controls:
+    - blitz
+    - rapid
+  modes:
+    - casual
+
+matchmaking:
+  allow_matchmaking: true
+  allow_during_games: false
+  challenge_variant: "standard"
+  challenge_timeout: 5
+
+  challenge_initial_time:
+    - 180
+    - 300
+
+  challenge_increment:
+    - 2
+    - 3
+
+  opponent_rating_difference: 300
+  rating_preference: "none"
+  challenge_mode: "random"
+  challenge_filter: "coarse"

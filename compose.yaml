@@ -1,0 +1,19 @@
+services:
+  eryndov:
+    build:
+      context: .
+      dockerfile: Dockerfile.lichess
+    image: eryndov-lichess:rpi4
+    container_name: eryndov
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    volumes:
+      - ./config.yml:/lichess-bot/config/config.yml:ro
+      - eryndov-pgn:/lichess-bot/config/pgn
+    stop_grace_period: 30s
+
+volumes:
+  eryndov-pgn:
+    name: eryndov-pgn
