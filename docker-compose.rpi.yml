@@ -1,0 +1,14 @@
+services:
+  eryndov:
+    build:
+      context: .
+      dockerfile: Dockerfile.rpi
+    image: eryndov:rpi4
+    container_name: eryndov
+    stdin_open: true
+    tty: true
+    # Pin to all 4 RPi4 cores (change to "0-2" if passively cooled / throttling)
+    cpuset: "0-3"
+    # Optional: mount a local Syzygy tablebase folder into the container
+    # volumes:
+    #   - ./data/syzygy:/app/syzygy:ro
