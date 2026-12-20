@@ -1,4 +1,0 @@
-/home/sid/Documents/GitHub/Eryndov/build_cuda/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir
-/home/sid/Documents/GitHub/Eryndov/build_cuda/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir
-/home/sid/Documents/GitHub/Eryndov/build_cuda/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/edit_cache.dir
-/home/sid/Documents/GitHub/Eryndov/build_cuda/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/rebuild_cache.dir
