@@ -26,4 +26,4 @@ cuda_training/
 # Temporary files
 *.tmp
 *.bak
-.DS_Store
+.DS_Store.env
