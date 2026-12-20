@@ -1,7 +1,29 @@
+# Build artifacts
 build/
-data/
-*.log
-*.pgn
-*.dat
-*.dat
+build_*/
+trainer
 *.o
+*.a
+*.so
+
+# Training data
+data/
+*.dat
+*.cfg
+*.pgn
+
+# Training logs
+*.log
+
+# NNUE networks and checkpoints
+*.nnue
+*.nn
+*.backup
+
+# CUDA training workspace
+cuda_training/
+
+# Temporary files
+*.tmp
+*.bak
+.DS_Store
