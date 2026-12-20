@@ -1,7 +1,8 @@
 # Build artifacts
 build/
 build_*/
-trainer
+/Eryndov
+/trainer
 *.o
 *.a
 *.so
@@ -23,8 +24,10 @@ data/
 # CUDA training workspace
 cuda_training/
 
-# Temporary files
+# Temporary / OS files
 *.tmp
 *.bak
-.DS_Store.env
+.DS_Store
+
+# Local environment secrets
 .env

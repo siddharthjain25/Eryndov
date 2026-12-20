@@ -1,8 +1,8 @@
 services:
   eryndov:
     build:
-      context: .
-      dockerfile: Dockerfile.rpi
+      context: ../..
+      dockerfile: deploy/rpi/Dockerfile
     image: eryndov:rpi4
     container_name: eryndov
     stdin_open: true

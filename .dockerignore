@@ -1,0 +1,29 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Local build outputs and artifacts
+build/
+build_*/
+trainer
+*.o
+*.a
+*.so
+
+# Training workspace, data, and logs
+cuda_training/
+data/
+*.log
+*.backup
+*.dat
+*.pgn
+
+# Secrets and local env
+.env
+.DS_Store
+*.tmp
+*.bak
+
+# Documentation
+README.md

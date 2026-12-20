@@ -34,9 +34,9 @@ RUN pip3 install -r requirements.txt
 RUN pip3 install Flask
 
 # Copy our custom Render setup files into the bot directory
-RUN cp /app/eryndov/render/config.yml /app/lichess-bot/config.yml
-RUN cp /app/eryndov/render/keep_alive.py /app/lichess-bot/keep_alive.py
-RUN cp /app/eryndov/render/start.sh /app/lichess-bot/start.sh
+RUN cp /app/eryndov/deploy/render/config.yml /app/lichess-bot/config.yml
+RUN cp /app/eryndov/deploy/render/keep_alive.py /app/lichess-bot/keep_alive.py
+RUN cp /app/eryndov/deploy/render/start.sh /app/lichess-bot/start.sh
 # Make start script executable
 RUN chmod +x /app/lichess-bot/start.sh
 

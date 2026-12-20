@@ -11,9 +11,14 @@ Eryndov/
 ├── src/
 │   ├── engine/       # Core engine, UCI interface, search algorithms, and syzygy probing
 │   └── tools/        # Neural network trainer, self-play data generator, and utilities
-├── data/             # Neural networks (.nnue), opening books, and generated self-play data
-├── scripts/          # Helper scripts
-└── CMakeLists.txt    # Build system
+├── deploy/
+│   ├── lichess/      # Lichess bot Docker & Compose configuration
+│   ├── rpi/          # Raspberry Pi (aarch64) engine Docker & Compose configuration
+│   └── render/       # Render deployment files (Dockerfile, start.sh, keep_alive.py)
+├── data/             # Local opening books, tablebases, and generated self-play data (gitignored)
+├── eryndov.nnue      # Default NNUE network weights
+├── CMakeLists.txt    # Build system
+└── version.txt       # Single source of truth for version number
 ```
 
 ## Compilation
@@ -79,7 +84,7 @@ You can connect Eryndov to play live games automatically on Lichess using [`lich
 3. **Configure `config.yml`:**
    Copy the provided template configuration:
    ```bash
-   cp ../render/config.yml ./config.yml
+   cp ../deploy/render/config.yml ./config.yml
    ```
    Edit `config.yml`:
    - Replace `"YOUR_API_TOKEN"` with your Lichess API Token.
@@ -89,6 +94,17 @@ You can connect Eryndov to play live games automatically on Lichess using [`lich
    ```bash
    python3 lichess-bot.py
    ```
+
+### 4. Running with Docker Compose
+Deployment configurations live under `deploy/`:
+
+```bash
+# Build the Raspberry Pi engine image
+docker compose -f deploy/rpi/compose.yaml build
+
+# Run the Lichess bot (requires .env in the repository root)
+docker compose -f deploy/lichess/compose.yaml up -d
+```
 
 ## Training Pipeline
 

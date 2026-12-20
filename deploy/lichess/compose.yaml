@@ -1,14 +1,14 @@
 services:
   eryndov:
     build:
-      context: .
-      dockerfile: Dockerfile.lichess
+      context: ../..
+      dockerfile: deploy/lichess/Dockerfile
     image: eryndov-lichess:rpi4
     container_name: eryndov
     restart: unless-stopped
     init: true
     env_file:
-      - .env
+      - ../../.env
     volumes:
       - ./config.yml:/lichess-bot/config/config.yml:ro
       - eryndov-pgn:/lichess-bot/config/pgn
