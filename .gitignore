@@ -27,3 +27,4 @@ cuda_training/
 *.tmp
 *.bak
 .DS_Store.env
+.env
