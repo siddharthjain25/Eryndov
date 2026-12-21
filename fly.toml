@@ -1,0 +1,12 @@
+# fly.toml app configuration file for Eryndov Lichess bot
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+
+app = "eryndov-bot"
+primary_region = "sin"
+
+[build]
+  dockerfile = "deploy/fly/Dockerfile"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
