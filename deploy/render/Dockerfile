@@ -31,7 +31,7 @@ RUN git clone https://github.com/lichess-bot-devs/lichess-bot.git
 WORKDIR /app/lichess-bot
 RUN ls
 RUN cat requirements.txt
-RUN pip3 install -r requirements.txt
+# RUN pip3 install -r requirements.txt
 # Install Flask for our dummy web server to keep Render happy
 RUN pip3 install Flask chess PyYAML requests backoff rich
 
