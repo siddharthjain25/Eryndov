@@ -137,7 +137,7 @@ void SearchUtils::GetPvLine(const NodeInfo& rootNode, uint32_t maxLength, std::v
     }
 }
 
-bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool isPvNode)
+bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool /*isPvNode*/)
 {
     const NodeInfo* prevNode = &node;
     uint32_t repCount = 0;
@@ -169,16 +169,14 @@ bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool isPv
         if (prevNode->position.GetHash() == node.position.GetHash() &&
             prevNode->position == node.position)
         {
-            // twofold repetition within search tree in non-PV nodes
-            if (!isPvNode && prevNode->ply > 0)
-                return true;
-
-            // threefold repetition
+            // threefold repetition check: current position + tree occurrences + game history >= 3
+            // repCount counts occurrences in the search tree (excluding current node)
+            // game.GetRepetitionCount counts occurrences in game history (including root if it matches)
             if (repCount++ >= 1)
                 return true;
         }
     }
 
-    // threefold repetition
+    // threefold repetition: current (1) + tree (repCount) + game history >= 3
     return repCount + game.GetRepetitionCount(node.position) >= 2;
 }

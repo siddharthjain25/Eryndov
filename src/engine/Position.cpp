@@ -442,7 +442,6 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
 {
     ASSERT(move.GetPiece() == Piece::Pawn);
 
-    const Bitboard oponentPawns = GetOpponentSide().pawns;
     const Square from = move.FromSquare();
     const Square to = move.ToSquare();
 
@@ -451,11 +450,9 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
         ASSERT(from.File() == to.File());
         ASSERT(mSideToMove == White);
 
-        if ((to.File() > 0 && (to.West_Unsafe().GetBitboard() & oponentPawns)) ||
-            (to.File() < 7 && (to.East_Unsafe().GetBitboard() & oponentPawns)))
-        {
-            return Square(move.FromSquare().File(), 2u);
-        }
+        // Always set en passant square after double pawn push (FIDE rules)
+        // The capture is only legal if an opponent pawn is adjacent, but the target square is always set
+        return Square(move.FromSquare().File(), 2u);
     }
 
     if (from.Rank() == 6u && to.Rank() == 4u)
@@ -463,11 +460,8 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
         ASSERT(from.File() == to.File());
         ASSERT(mSideToMove == Black);
 
-        if ((to.File() > 0 && (to.West_Unsafe().GetBitboard() & oponentPawns)) ||
-            (to.File() < 7 && (to.East_Unsafe().GetBitboard() & oponentPawns)))
-        {
-            return Square(from.File(), 5u);
-        }
+        // Always set en passant square after double pawn push (FIDE rules)
+        return Square(from.File(), 5u);
     }
 
     return Square::Invalid();
@@ -475,6 +469,9 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
 
 void Position::ClearRookCastlingRights(const Square affectedSquare)
 {
+    // Clear castling rights for the rook on the affected file
+    // Castling rights are tracked by rook file (0-7), not just a/h files
+    // This correctly handles Chess960 positions where rooks can start on any file
     if (affectedSquare.Rank() == 0)
     {
         if (mCastlingRights[0] & (1 << affectedSquare.File()))
