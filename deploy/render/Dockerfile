@@ -21,7 +21,7 @@ WORKDIR /app
 COPY . /app/eryndov
 
 # Copy NNUE weights before compiling
-RUN mkdir -p /app/eryndov/data/neuralNets && cp /app/eryndov/app/eryndov.nnue /app/eryndov/data/neuralNets/eryndov.nnue
+RUN mkdir -p /app/eryndov/data/neuralNets && cp /app/eryndov/eryndov.nnue /app/eryndov/data/neuralNets/eryndov.nnue
 
 # Compile the C++ Engine
 WORKDIR /app/eryndov
