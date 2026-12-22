@@ -94,6 +94,21 @@ if (NOT DEFINED TARGET_ARCH)
     endif()
 endif()
 
+# Override TARGET_ARCH to x64-bmi2 for CPUs with BMI2 support if currently set to x64-avx2
+# BMI2 (PEXT/PDEP) provides significant speedup for sliding piece attack generation
+if (TARGET_ARCH STREQUAL "x64-avx2")
+    execute_process(
+        COMMAND grep -q bmi2 /proc/cpuinfo
+        RESULT_VARIABLE HAS_BMI2
+        OUTPUT_QUIET
+        ERROR_QUIET
+    )
+    if (HAS_BMI2 EQUAL 0)
+        message(STATUS "CPU supports BMI2, upgrading architecture from x64-avx2 to x64-bmi2")
+        set(TARGET_ARCH "x64-bmi2")
+    endif()
+endif()
+
 # set target architecture compiler flags and definitions
 if (TARGET_ARCH STREQUAL "x64-legacy")
     add_definitions(-DARCHITECTURE_X64)
