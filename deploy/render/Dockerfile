@@ -33,7 +33,7 @@ RUN ls
 RUN cat requirements.txt
 RUN pip3 install -r requirements.txt
 # Install Flask for our dummy web server to keep Render happy
-RUN pip3 install Flask
+RUN pip3 install Flask chess PyYAML requests backoff rich
 
 # Copy our custom Render setup files into the bot directory
 RUN cp /app/eryndov/deploy/render/config.yml /app/lichess-bot/config.yml
