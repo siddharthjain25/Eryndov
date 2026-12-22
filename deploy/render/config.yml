@@ -6,8 +6,8 @@ engine:
   name: "Eryndov"
   protocol: "uci"
   uci_options:
-    Threads: 1
-    Hash: 64
+    Threads: 4
+    Hash: 128
 
 abort_time: 20
 fake_think_time: false
