@@ -32,8 +32,7 @@ WORKDIR /app/lichess-bot
 RUN ls
 RUN cat requirements.txt
 RUN pip --version
-RUN python --version
-RUN pip3 install -r requirements.txt
+RUN sed -i 's/chess~=2.0/chess>=1.10,<2.0/' requirements.txt && pip3 install --no-cache-dir -r requirements.txt
 # Install Flask for our dummy web server to keep Render happy
 RUN pip3 install Flask 
 # chess PyYAML requests backoff rich
