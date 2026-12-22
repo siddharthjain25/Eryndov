@@ -29,7 +29,9 @@ RUN git clone https://github.com/lichess-bot-devs/lichess-bot.git
 
 # Install Lichess Bot dependencies
 WORKDIR /app/lichess-bot
-# RUN pip3 install -r requirements.txt
+RUN ls
+RUN cat requirements.txt
+RUN pip3 install -r requirements.txt
 # Install Flask for our dummy web server to keep Render happy
 RUN pip3 install Flask
 
