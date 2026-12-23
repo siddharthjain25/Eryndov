@@ -801,11 +801,17 @@ void Search::Search_Internal(const uint32_t threadID, const uint32_t numPvLines,
         {
             // check soft time limit every depth iteration
             if (param.limits.idealTimeCurrent.IsValid() &&
-                param.limits.startTimePoint.IsValid() &&
-                TimePoint::GetCurrent() >= param.limits.startTimePoint + param.limits.idealTimeCurrent)
+                param.limits.idealTimeBase.IsValid() &&
+                param.limits.startTimePoint.IsValid())
             {
-                param.stopSearch = true;
-                break;
+                const float softDeadlineSec = (param.limits.startTimePoint + param.limits.idealTimeCurrent).ToSeconds();
+                const float softCeilingSec = param.limits.startTimePoint.ToSeconds() + param.limits.idealTimeBase.ToSeconds() * 1.8f;
+                const float effectiveSoftStopSec = softDeadlineSec < softCeilingSec ? softDeadlineSec : softCeilingSec;
+                if (TimePoint::GetCurrent().ToSeconds() >= effectiveSoftStopSec)
+                {
+                    param.stopSearch = true;
+                    break;
+                }
             }
 
             // check soft node limit
