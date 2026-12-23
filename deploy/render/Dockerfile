@@ -26,6 +26,7 @@ RUN mkdir -p /app/eryndov/data/neuralNets && cp /app/eryndov/eryndov.nnue /app/e
 # Compile the C++ Engine
 WORKDIR /app/eryndov
 RUN mkdir -p build && cd build && rm -rf * && cmake .. && make -j4
+RUN rm -f /app/eryndov/Eryndov && cp /app/eryndov/eryndov /app/eryndov/Eryndov && chmod +x /app/eryndov/Eryndov
 RUN cp /app/eryndov/eryndov /app/eryndov/Eryndov && chmod +x /app/eryndov/Eryndov
 # Clone the official Lichess Bot
 WORKDIR /app

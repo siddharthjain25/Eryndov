@@ -31,3 +31,6 @@ cuda_training/
 
 # Local environment secrets
 .env
+eryndov
+src/eryndov
+build/
