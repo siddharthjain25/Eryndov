@@ -23,11 +23,10 @@ COPY . /app/eryndov
 # Copy NNUE weights before compiling
 RUN mkdir -p /app/eryndov/data/neuralNets && cp /app/eryndov/eryndov.nnue /app/eryndov/data/neuralNets/eryndov.nnue
 
-# Compile the C++ Engine
+# Compile only the Eryndov UCI engine target directly to /app/eryndov/Eryndov
 WORKDIR /app/eryndov
-RUN mkdir -p build && cd build && rm -rf * && cmake .. && make -j4
-RUN rm -f /app/eryndov/Eryndov && cp /app/eryndov/eryndov /app/eryndov/Eryndov && chmod +x /app/eryndov/Eryndov
-RUN cp /app/eryndov/eryndov /app/eryndov/Eryndov && chmod +x /app/eryndov/Eryndov
+RUN rm -rf build /app/eryndov/Eryndov && mkdir -p build && cd build && cmake .. && make -j4 Eryndov && chmod +x /app/eryndov/Eryndov
+
 # Clone the official Lichess Bot
 WORKDIR /app
 RUN git clone https://github.com/lichess-bot-devs/lichess-bot.git
@@ -39,7 +38,7 @@ RUN cat requirements.txt
 RUN pip --version
 RUN sed -i 's/chess~=2.0/chess>=1.10,<2.0/' requirements.txt && pip3 install --break-system-packages --no-cache-dir -r requirements.txt
 # Install Flask for our dummy web server to keep Render happy
-RUN pip3 install --break-system-packages Flask 
+RUN pip3 install --break-system-packages Flask
 # chess PyYAML requests backoff rich
 
 # Copy our custom Render setup files into the bot directory
