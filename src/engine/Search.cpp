@@ -804,10 +804,11 @@ void Search::Search_Internal(const uint32_t threadID, const uint32_t numPvLines,
                 param.limits.idealTimeBase.IsValid() &&
                 param.limits.startTimePoint.IsValid())
             {
-                const float softDeadlineSec = (param.limits.startTimePoint + param.limits.idealTimeCurrent).ToSeconds();
-                const float softCeilingSec = param.limits.startTimePoint.ToSeconds() + param.limits.idealTimeBase.ToSeconds() * 1.8f;
-                const float effectiveSoftStopSec = softDeadlineSec < softCeilingSec ? softDeadlineSec : softCeilingSec;
-                if (TimePoint::GetCurrent().ToSeconds() >= effectiveSoftStopSec)
+                const float elapsedSec = (TimePoint::GetCurrent() - param.limits.startTimePoint).ToSeconds();
+                const float idealCurrSec = param.limits.idealTimeCurrent.ToSeconds();
+                const float softCeilingSec = param.limits.idealTimeBase.ToSeconds() * 1.8f;
+                const float effectiveSoftStopSec = idealCurrSec < softCeilingSec ? idealCurrSec : softCeilingSec;
+                if (elapsedSec >= effectiveSoftStopSec)
                 {
                     param.stopSearch = true;
                     break;
