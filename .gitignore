@@ -17,8 +17,6 @@ data/
 *.log
 
 # NNUE networks and checkpoints
-*.nnue
-*.nn
 *.backup
 
 # CUDA training workspace
