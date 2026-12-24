@@ -1183,7 +1183,7 @@ ScoreType Search::QuiescenceNegaMax(ThreadData& thread, NodeInfo* node, SearchCo
         if (bestValue > -TablebaseWinValue && moveIndex > QSearchMoveCountPruningThreshold)
             break;
 
-        if (bestValue > -TablebaseWinValue && position.HasNonPawnMaterial(position.GetSideToMove()))
+        if (!node->isInCheck && bestValue > -TablebaseWinValue && position.HasNonPawnMaterial(position.GetSideToMove()))
         {
             ASSERT(!node->isInCheck);
 
