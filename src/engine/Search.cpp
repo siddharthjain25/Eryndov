@@ -22,6 +22,21 @@ static const int32_t WdlTablebaseProbeDepth = 5;
 
 static const int32_t LmrScale = 1024;
 
+static bool IsSoftTimeLimitReached(const SearchLimits& limits)
+{
+    if (!limits.idealTimeCurrent.IsValid() ||
+        !limits.idealTimeBase.IsValid() ||
+        !limits.startTimePoint.IsValid())
+    {
+        return false;
+    }
+
+    TimePoint softCeiling = limits.idealTimeBase;
+    softCeiling *= 1.8;
+    const TimePoint effectiveSoftStop = limits.idealTimeCurrent >= softCeiling ? softCeiling : limits.idealTimeCurrent;
+    return TimePoint::GetCurrent() >= limits.startTimePoint + effectiveSoftStop;
+}
+
 DEFINE_PARAM(LmrScale_Quiets, 430, 200, 700);
 DEFINE_PARAM(LmrBias_Quiets, 553, 200, 800);
 DEFINE_PARAM(LmrScale_Captures, 420, 200, 700);
@@ -314,6 +329,16 @@ bool Search::CheckStopCondition(const ThreadData& thread, const SearchContext& c
                 TimePoint::GetCurrent() >= param.limits.startTimePoint + param.limits.maxTime) [[unlikely]]
             {
                 // time limit exceeded
+                param.stopSearch = true;
+                return true;
+            }
+
+            // enforce the soft time limit during an iteration as well
+            // (depth 1 is always completed so we have a move to play)
+            if (!param.limits.fixedMoveTime &&
+                thread.rootDepth > 1 &&
+                IsSoftTimeLimitReached(param.limits)) [[unlikely]]
+            {
                 param.stopSearch = true;
                 return true;
             }
@@ -800,19 +825,10 @@ void Search::Search_Internal(const uint32_t threadID, const uint32_t numPvLines,
             !param.isPonder.load(std::memory_order_acquire))
         {
             // check soft time limit every depth iteration
-            if (param.limits.idealTimeCurrent.IsValid() &&
-                param.limits.idealTimeBase.IsValid() &&
-                param.limits.startTimePoint.IsValid())
+            if (IsSoftTimeLimitReached(param.limits))
             {
-                const float elapsedSec = (TimePoint::GetCurrent() - param.limits.startTimePoint).ToSeconds();
-                const float idealCurrSec = param.limits.idealTimeCurrent.ToSeconds();
-                const float softCeilingSec = param.limits.idealTimeBase.ToSeconds() * 1.8f;
-                const float effectiveSoftStopSec = idealCurrSec < softCeilingSec ? idealCurrSec : softCeilingSec;
-                if (elapsedSec >= effectiveSoftStopSec)
-                {
-                    param.stopSearch = true;
-                    break;
-                }
+                param.stopSearch = true;
+                break;
             }
 
             // check soft node limit

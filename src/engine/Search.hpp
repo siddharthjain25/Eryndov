@@ -50,6 +50,9 @@ struct SearchLimits
 
     // in analysis mode full PV lines are searched
     bool analysisMode = false;
+
+    // time limits were derived from an explicit movetime command
+    bool fixedMoveTime = false;
 };
 
 struct SearchParam

@@ -442,6 +442,7 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
 {
     ASSERT(move.GetPiece() == Piece::Pawn);
 
+    const Bitboard opponentPawns = GetOpponentSide().pawns;
     const Square from = move.FromSquare();
     const Square to = move.ToSquare();
 
@@ -450,9 +451,11 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
         ASSERT(from.File() == to.File());
         ASSERT(mSideToMove == White);
 
-        // Always set en passant square after double pawn push (FIDE rules)
-        // The capture is only legal if an opponent pawn is adjacent, but the target square is always set
-        return Square(move.FromSquare().File(), 2u);
+        if ((to.File() > 0 && (to.West_Unsafe().GetBitboard() & opponentPawns)) ||
+            (to.File() < 7 && (to.East_Unsafe().GetBitboard() & opponentPawns)))
+        {
+            return Square(from.File(), 2u);
+        }
     }
 
     if (from.Rank() == 6u && to.Rank() == 4u)
@@ -460,8 +463,11 @@ Square Position::ExtractEnPassantSquareFromMove(const Move& move) const
         ASSERT(from.File() == to.File());
         ASSERT(mSideToMove == Black);
 
-        // Always set en passant square after double pawn push (FIDE rules)
-        return Square(from.File(), 5u);
+        if ((to.File() > 0 && (to.West_Unsafe().GetBitboard() & opponentPawns)) ||
+            (to.File() < 7 && (to.East_Unsafe().GetBitboard() & opponentPawns)))
+        {
+            return Square(from.File(), 5u);
+        }
     }
 
     return Square::Invalid();

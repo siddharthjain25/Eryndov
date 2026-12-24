@@ -27,6 +27,8 @@ void InitTimeManager(const Game& game, const TimeManagerInitData& data, SearchLi
     const int32_t moveOverhead = data.moveOverhead;
     const float movesLeft = data.movesToGo != UINT32_MAX ? (float)data.movesToGo : EstimateMovesLeft(game.GetPosition().GetMoveCount());
 
+    limits.fixedMoveTime = data.moveTime != INT32_MAX;
+
     // soft limit
     if (data.remainingTime != INT32_MAX)
     {
@@ -72,7 +74,7 @@ void UpdateTimeManager(const TimeManagerUpdateData& data, SearchLimits& limits, 
     ASSERT(!data.currResult.empty());
     ASSERT(!data.currResult[0].moves.empty());
 
-    if (!limits.idealTimeBase.IsValid() || data.prevResult.empty() || data.prevResult[0].moves.empty())
+    if (limits.fixedMoveTime || !limits.idealTimeBase.IsValid() || data.prevResult.empty() || data.prevResult[0].moves.empty())
         return;
     
     // don't update TM at low depths

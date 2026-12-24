@@ -4,6 +4,7 @@
 #include "../engine/MoveList.hpp"
 #include "../engine/MoveGen.hpp"
 #include "../engine/Search.hpp"
+#include "../engine/SearchUtils.hpp"
 #include "../engine/TranspositionTable.hpp"
 #include "../engine/Evaluate.hpp"
 #include "../engine/Tablebase.hpp"
@@ -2163,6 +2164,7 @@ static void RunTimeManagerTests()
     InitTimeManager(game, initData, limits);
     TEST_EXPECT(limits.idealTimeBase.IsValid());
     TEST_EXPECT(limits.maxTime.IsValid());
+    TEST_EXPECT(!limits.fixedMoveTime);
     
     // Fixed move time
     {
@@ -2178,7 +2180,88 @@ static void RunTimeManagerTests()
         
         InitTimeManager(game, fixedData, fixedLimits);
         TEST_EXPECT(fixedLimits.idealTimeBase.IsValid());
+        TEST_EXPECT(fixedLimits.fixedMoveTime);
         TEST_EXPECT_NEAR(fixedLimits.idealTimeBase.ToSeconds(), 5.0f, 0.1f);
+
+        // adaptive time management must not shorten a fixed movetime search
+        PvLine pvLine;
+        pvLine.moves.push_back(Position(Position::InitPositionFEN).MoveFromString("e2e4"));
+        const SearchResult prevResult = { pvLine };
+        TimeManagerUpdateData updateData{ 10, prevResult, prevResult, 0.5 };
+        TimeManagerState state;
+        UpdateTimeManager(updateData, fixedLimits, state);
+        TEST_EXPECT(!(fixedLimits.idealTimeCurrent != fixedLimits.idealTimeBase));
+    }
+}
+
+static void RunRepetitionAndEnPassantTests()
+{
+    std::cout << "Running repetition and en passant tests..." << std::endl;
+
+    // En passant target is only set when an opponent pawn can capture
+    {
+        Position pos(Position::InitPositionFEN);
+        Move move = pos.MoveFromString("e2e4");
+        TEST_EXPECT(pos.DoMove(move));
+        TEST_EXPECT(pos.GetEnPassantSquare() == Square::Invalid());
+    }
+    {
+        Position pos("4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1");
+        Move move = pos.MoveFromString("e2e4");
+        TEST_EXPECT(pos.DoMove(move));
+        TEST_EXPECT(pos.GetEnPassantSquare() == Square_e3);
+    }
+    {
+        Position pos("4k3/4p3/8/3P4/8/8/8/4K3 b - - 0 1");
+        Move move = pos.MoveFromString("e7e5");
+        TEST_EXPECT(pos.DoMove(move));
+        TEST_EXPECT(pos.GetEnPassantSquare() == Square_e6);
+    }
+
+    // Repetition handling across search tree and game history
+    {
+        NodeInfo nodes[9];
+        Position pos(Position::InitPositionFEN);
+        nodes[0].position = pos;
+        nodes[0].ply = 0;
+
+        const char* moves[] = {
+            "g1f3", "g8f6", "f3g1", "f6g8",
+            "g1f3", "g8f6", "f3g1", "f6g8",
+        };
+        for (uint32_t i = 1; i < 9; ++i)
+        {
+            Move move = pos.MoveFromString(moves[i - 1]);
+            TEST_EXPECT(pos.DoMove(move));
+            nodes[i].position = pos;
+            nodes[i].previousMove = move;
+            nodes[i].ply = static_cast<uint16_t>(i);
+        }
+
+        Game game;
+        game.Reset(Position(Position::InitPositionFEN));
+
+        // Repeating the root once is only a twofold repetition
+        TEST_EXPECT(!SearchUtils::IsRepetition(nodes[4], game, true));
+        TEST_EXPECT(!SearchUtils::IsRepetition(nodes[4], game, false));
+
+        // Repeating a non-root position twice in the same line
+        TEST_EXPECT(SearchUtils::IsRepetition(nodes[5], game, false));
+        TEST_EXPECT(!SearchUtils::IsRepetition(nodes[5], game, true));
+
+        // Repeating the root twice in the search tree is a threefold repetition
+        TEST_EXPECT(SearchUtils::IsRepetition(nodes[8], game, true));
+
+        // Prior occurrences in game history count toward the threefold rule
+        Game historyGame;
+        historyGame.Reset(Position(Position::InitPositionFEN));
+        for (uint32_t i = 0; i < 4; ++i)
+        {
+            Move move = historyGame.GetPosition().MoveFromString(moves[i]);
+            TEST_EXPECT(historyGame.DoMove(move));
+        }
+        TEST_EXPECT(historyGame.GetRepetitionCount(historyGame.GetPosition()) == 2);
+        TEST_EXPECT(SearchUtils::IsRepetition(nodes[4], historyGame, true));
     }
 }
 
@@ -2915,6 +2998,7 @@ void RunUnitTests()
     RunTranspositionTableTests();
     RunTimeTests();
     RunTimeManagerTests();
+    RunRepetitionAndEnPassantTests();
     RunEvalTests();
     RunPackedPositionTests();
     RunGameTests();

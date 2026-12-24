@@ -137,9 +137,10 @@ void SearchUtils::GetPvLine(const NodeInfo& rootNode, uint32_t maxLength, std::v
     }
 }
 
-bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool /*isPvNode*/)
+bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool isPvNode)
 {
     const NodeInfo* prevNode = &node;
+    uint32_t treeRepetitions = 0;
 
     for (uint32_t ply = 1; ; ++ply)
     {
@@ -149,7 +150,7 @@ bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool /*is
         {
             if (prevNode->previousMove.GetPiece() == Piece::Pawn || prevNode->previousMove.IsCapture())
             {
-                return false;
+                break;
             }
         }
 
@@ -168,14 +169,19 @@ bool SearchUtils::IsRepetition(const NodeInfo& node, const Game& game, bool /*is
         if (prevNode->position.GetHash() == node.position.GetHash() &&
             prevNode->position == node.position)
         {
-            // A twofold repetition inside the search tree is scored as a draw
-            // (the side to move can force repetition), matching Stockfish-style
-            // in-tree repetition handling and avoiding missed draw lines.
-            return true;
+            // A twofold repetition within the search tree is scored as a draw
+            // in non-PV nodes (the side to move can repeat).
+            if (!isPvNode && prevNode->ply > 0)
+                return true;
+
+            // The root position (ply 0) is already part of game history, so
+            // count only repetitions strictly below the root here.
+            if (prevNode->ply > 0)
+                treeRepetitions++;
         }
     }
 
-    // Repetition against game history: current position plus any prior game
-    // occurrence is a draw by repetition (or an immediately claimable one).
-    return game.GetRepetitionCount(node.position) >= 1;
+    // Threefold repetition: current node + search-tree repetitions +
+    // occurrences in the actual game history (which includes the root).
+    return treeRepetitions + game.GetRepetitionCount(node.position) + 1 >= 3;
 }
