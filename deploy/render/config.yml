@@ -36,9 +36,9 @@ challenge:
 matchmaking:
   allow_matchmaking: true
   allow_during_games: false
-  challenge_timeout: 2
+  challenge_timeout: 30
   challenge_variant: "random"
-  challenge_mode: "random"
+  challenge_mode: "casual"
   opponent_rating_difference: 300
   rating_preference: "none"
   challenge_filter: none
@@ -48,7 +48,6 @@ matchmaking:
     - 300
     - 600
   challenge_increment:
-    - 1
     - 2
     - 3
     - 5
